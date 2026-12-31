@@ -551,6 +551,12 @@ Use RelayGate in front of any JSON-RPC or Streamable HTTP (SSE) MCP server to bl
    Authorization: Bearer <rg_live_key>
 3. Always include Accept: application/json, text/event-stream for Streamable HTTP servers.
 
+## Unified MCP Hub (All Servers via 1 URL)
+POST https://relaygate.buildstacklab.space/mcp/hub
+Authorization: Bearer <rg_live_key>
+- tools/list fans out across all your upstreams in parallel and prefixes tools (<upstream>__<tool>)
+- tools/call strips the prefix, enforces all RelayGate guards, and routes to the right upstream
+
 ## Creating a Proxy Endpoint Programmatically (AI Agents)
 POST https://relaygate.buildstacklab.space/api/upstreams
 Authorization: Bearer <rg_live_key>

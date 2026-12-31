@@ -241,6 +241,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  const copyHubUrlBtn = document.getElementById("copyHubUrlBtn");
+  if (copyHubUrlBtn) {
+    copyHubUrlBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(`${location.origin}/mcp/hub`);
+      const old = copyHubUrlBtn.textContent;
+      copyHubUrlBtn.textContent = "Copied!";
+      setTimeout(() => { copyHubUrlBtn.textContent = old; }, 1200);
+    });
+  }
+
+  const copyHubPromptBtn = document.getElementById("copyHubPromptBtn");
+  if (copyHubPromptBtn) {
+    copyHubPromptBtn.addEventListener("click", () => {
+      const prompt = `Connect to all my MCP servers through the single RelayGate Unified Hub endpoint (${location.origin}/mcp/hub). Read ${location.origin}/llms.txt for setup instructions. Send my RelayGate API key in Authorization: Bearer <rg_live_key>. Call tools/list to discover all prefixed tools (<upstream>__<tool>).`;
+      navigator.clipboard.writeText(prompt);
+      const old = copyHubPromptBtn.textContent;
+      copyHubPromptBtn.textContent = "Copied!";
+      setTimeout(() => { copyHubPromptBtn.textContent = old; }, 1200);
+    });
+  }
+
   document.getElementById("upForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const block = document.getElementById("upBlock").value.split(",").map(s => s.trim()).filter(Boolean);
