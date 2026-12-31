@@ -1,0 +1,39 @@
+# RelayGate
+
+**Lightweight security firewall, rate limiter, and audit proxy for MCP servers.**
+
+Put RelayGate in front of any JSON-RPC or Streamable HTTP (SSE) MCP endpoint to block destructive tools (`delete_*`), stop runaway agent loops, and keep a clean audit trail — without modifying your upstream MCP server.
+
+- **Live hosted app:** https://relaygate.buildstacklab.space
+- **Docs:** https://relaygate.buildstacklab.space/docs
+- **License:** MIT
+
+## Features
+
+- **Tool-level allow/deny policies** — block destructive or sensitive tool calls (`delete_*`, writes, admin actions) with HTTP `403` before they reach upstream servers.
+- **Rate limiting & loop caps** — prevent runaway AI agents from flooding MCP endpoints.
+- **Audit logging** — inspect every proxied MCP call, decision, and latency in one console.
+- **Streamable HTTP & SSE support** — forwards `Accept` and `Mcp-Session-Id` headers and preserves upstream `Content-Type` (`text/event-stream`).
+- **Tiny Go binary** — single static binary (`CGO_ENABLED=0`), minimal RAM/CPU footprint, easy to self-host inside your VPC.
+
+## Quick Start (Self-Host with Docker)
+
+```bash
+git clone https://github.com/buildstacklab/relaygate-app.git
+cd relaygate-app
+cp .env.example .env   # configure auth/env vars if needed
+docker compose up -d --build
+```
+
+By default, RelayGate runs on port `8094`.
+
+## Quick Start (Hosted)
+
+1. Sign in at [relaygate.buildstacklab.space](https://relaygate.buildstacklab.space/app)
+2. Add your upstream MCP endpoint URL
+3. Configure tool deny/allow rules and rate limits
+4. Point your AI client (Cursor, Claude Code, Antigravity, Codex, etc.) at your RelayGate proxy URL
+
+## License
+
+[MIT](LICENSE) © 2026 BuildStack Lab
