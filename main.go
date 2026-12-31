@@ -406,6 +406,18 @@ func (s *Server) handleCreateUpstream(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "sign in or valid API key required"})
 		return
 	}
+	s.store.mu.RLock()
+	owned := 0
+	for i := range s.store.state.Upstreams {
+		if s.store.state.Upstreams[i].OwnerID == uid {
+			owned++
+		}
+	}
+	s.store.mu.RUnlock()
+	if owned >= 100 {
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "upstream limit reached (max 100 per account)"})
+		return
+	}
 	var in struct {
 		Name       string            `json:"name"`
 		URL        string            `json:"url"`
