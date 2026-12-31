@@ -576,6 +576,7 @@ Content-Type: application/json
 	mux.HandleFunc("POST /api/auth/logout", srv.handleAuthLogout)
 	mux.HandleFunc("GET /auth/oauth/{provider}", srv.handleOAuthStart)
 	mux.HandleFunc("POST /api/auth/session", srv.handleAuthSession)
+	mux.HandleFunc("POST /mcp/hub", srv.handleHubMCP)
 	mux.HandleFunc("POST /mcp/{id}", srv.handleProxyMCP)
 	mux.HandleFunc("GET /api/state", srv.handleListState)
 	mux.HandleFunc("POST /api/upstreams", srv.handleCreateUpstream)
