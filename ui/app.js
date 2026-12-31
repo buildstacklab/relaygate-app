@@ -230,6 +230,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     setTimeout(() => { btn.textContent = old; }, 1200);
   });
 
+  const hubModal = document.getElementById("hubModal");
+  const openHubModalBtn = document.getElementById("openHubModalBtn");
+  const closeHubModalBtn = document.getElementById("closeHubModalBtn");
+  const hubUrlCode = document.getElementById("hubUrlCode");
+  if (hubUrlCode) hubUrlCode.textContent = `${location.origin}/mcp/hub`;
+  if (openHubModalBtn && hubModal) {
+    openHubModalBtn.addEventListener("click", () => hubModal.classList.remove("hidden"));
+  }
+  if (closeHubModalBtn && hubModal) {
+    closeHubModalBtn.addEventListener("click", () => hubModal.classList.add("hidden"));
+  }
+  if (hubModal) {
+    hubModal.addEventListener("click", (e) => {
+      if (e.target === hubModal) hubModal.classList.add("hidden");
+    });
+  }
+
   const copyCreateBtn = document.getElementById("copyCreatePromptBtn");
   if (copyCreateBtn) {
     copyCreateBtn.addEventListener("click", () => {

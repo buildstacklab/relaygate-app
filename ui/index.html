@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>RelayGate — MCP Firewall &amp; Audit Proxy</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='2'/%3E%3Ctext x='28' y='43' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ERG%3C/text%3E%3Ccircle cx='50' cy='15' r='6' fill='%2334d399'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/styles.css?v=16" />
-  <script src="/app.js?v=20" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=18" />
+  <script src="/app.js?v=21" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -115,9 +115,7 @@
         <section class="card">
           <div class="toolbar">
             <input id="upSearch" class="search-inp" type="search" placeholder="Search upstreams by name, URL, or rule…" />
-            <button id="copyHubUrlBtn" class="btn btn-ghost btn-sm" type="button">Copy Hub URL</button>
-            <button id="copyHubPromptBtn" class="btn btn-ghost btn-sm" type="button">Copy Hub Prompt</button>
-            <button id="copyCreatePromptBtn" class="btn btn-ghost btn-sm" type="button">Copy Agent Prompt</button>
+            <button id="openHubModalBtn" class="btn btn-outline btn-sm" type="button">Hub / Connect</button>
             <button id="toggleUpFormBtn" class="btn btn-sm" type="button">+ Add Upstream</button>
           </div>
           <form id="upForm" class="form fold-form hidden">
@@ -186,5 +184,29 @@
       </div>
     </div>
   </main>
+  <div id="hubModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hubModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="hubModalTitle">Hub &amp; Agent Setup</h3>
+        <button id="closeHubModalBtn" class="btn btn-outline btn-sm" type="button">Close</button>
+      </div>
+      <div class="modal-block">
+        <strong>Unified MCP Hub</strong>
+        <p class="muted">Connect all your MCP servers through one guarded endpoint with prefixed tools (<code>&lt;upstream&gt;__&lt;tool&gt;</code>).</p>
+        <code id="hubUrlCode">/mcp/hub</code>
+        <div class="modal-actions">
+          <button id="copyHubUrlBtn" class="btn btn-sm" type="button">Copy Hub URL</button>
+          <button id="copyHubPromptBtn" class="btn btn-outline btn-sm" type="button">Copy Hub Prompt</button>
+        </div>
+      </div>
+      <div class="modal-block">
+        <strong>Create Proxy via AI Agent</strong>
+        <p class="muted">Paste this prompt into Claude Code, Cursor, Codex, or Antigravity so your agent asks for details and sets up a new proxy automatically.</p>
+        <div class="modal-actions">
+          <button id="copyCreatePromptBtn" class="btn btn-outline btn-sm" type="button">Copy Agent Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
