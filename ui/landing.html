@@ -122,7 +122,7 @@ Authorization: Bearer rg_live_••••
     <section class="lp-grid">
       <div class="card lx-card">
         <h3>Allow / Block Rules</h3>
-        <p class="muted">Block <code>delete_*</code>, <code>drop_*</code>, and <code>exec_*</code> using simple glob patterns before they reach your real server.</p>
+        <p class="muted">Block <code>delete_*</code>, <code>drop_*</code>, and <code>exec_*</code> by glob — plus deep argument scanning for <code>DROP TABLE</code>, <code>DELETE FROM</code>, <code>ALTER</code>, <code>rm -rf</code>, and <code>sudo</code>.</p>
       </div>
       <div class="card lx-card">
         <h3>Loop Killer &amp; Kill Switch</h3>
