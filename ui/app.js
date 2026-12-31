@@ -233,7 +233,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const copyCreateBtn = document.getElementById("copyCreatePromptBtn");
   if (copyCreateBtn) {
     copyCreateBtn.addEventListener("click", () => {
-      const prompt = `Create a new RelayGate proxy endpoint for my MCP server. Read ${location.origin}/llms.txt for the API contract, then POST ${location.origin}/api/upstreams with Authorization: Bearer <rg_live_key> and JSON {"name":"<name>","url":"<mcp_url>","block_rules":["delete_*","drop_*","exec_*"]}. Return the generated proxy URL.`;
+      const prompt = `Create a new RelayGate proxy endpoint for my MCP server. Read ${location.origin}/llms.txt for the API contract. First ask me for: (1) proxy name, (2) my MCP server URL, (3) my RelayGate API key, and (4) any extra block/allow rules (default block_rules: delete_*, drop_*, exec_*). Then POST ${location.origin}/api/upstreams and return the generated proxy URL.`;
       navigator.clipboard.writeText(prompt);
       const old = copyCreateBtn.textContent;
       copyCreateBtn.textContent = "Copied!";
