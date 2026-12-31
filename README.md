@@ -12,9 +12,11 @@ Put RelayGate in front of any JSON-RPC or Streamable HTTP (SSE) MCP endpoint to 
 
 ## Features
 
-- **Tool-level allow/deny policies** — block destructive or sensitive tool calls (`delete_*`, writes, admin actions) with HTTP `403` before they reach upstream servers.
-- **Rate limiting & loop caps** — prevent runaway AI agents from flooding MCP endpoints.
-- **Audit logging** — inspect every proxied MCP call, decision, and latency in one console.
+- **Tool-level allow/deny policies** — block destructive or sensitive tool calls (`delete_*`, `drop_*`, `exec_*`) with HTTP `403` before they reach upstream servers.
+- **Always-on SQL/shell argument scanning** — automatically scans `params.arguments` for `DROP TABLE/DATABASE`, `TRUNCATE`, `DELETE FROM`, `ALTER`, `GRANT/REVOKE`, `rm -rf`, `sudo`, `mkfs.`, and `dd if=`.
+- **Rate limiting & loop caps** — prevent runaway AI agents from flooding MCP endpoints (plus 100 upstreams per account cap).
+- **Secret scrubbing & audit logging** — redacts leaked API keys/tokens from upstream responses and logs every proxied call, decision, and latency.
+- **AI-agent self-setup (`/llms.txt`)** — create proxy endpoints programmatically via `POST /api/upstreams` using `Authorization: Bearer <rg_live_key>`, or click **Copy Agent Prompt** in the console.
 - **Streamable HTTP & SSE support** — forwards `Accept` and `Mcp-Session-Id` headers and preserves upstream `Content-Type` (`text/event-stream`).
 - **Tiny Go binary** — single static binary (`CGO_ENABLED=0`), minimal RAM/CPU footprint, easy to self-host inside your VPC.
 
