@@ -191,9 +191,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("refreshBtn").addEventListener("click", loadState);
 
-  document.getElementById("toggleUpFormBtn").addEventListener("click", () => {
-    document.getElementById("upForm").classList.toggle("hidden");
-  });
   document.getElementById("toggleKeyFormBtn").addEventListener("click", () => {
     document.getElementById("keyForm").classList.toggle("hidden");
   });
@@ -310,7 +307,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     e.target.reset();
     document.getElementById("upBlock").value = "delete_*, drop_*, exec_*";
-    document.getElementById("upForm").classList.add("hidden");
+    if (upModal) upModal.classList.add("hidden");
     loadState();
   });
 
