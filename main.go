@@ -15,6 +15,9 @@ import (
 //go:embed ui/landing.html
 var landingHTML string
 
+//go:embed ui/docs.html
+var docsHTML string
+
 //go:embed ui/index.html
 var indexHTML string
 
@@ -115,11 +118,16 @@ func (s *Server) handleProxyMCP(w http.ResponseWriter, r *http.Request) {
 	toolName := ""
 	if rpc.Method == "tools/call" && len(rpc.Params) > 0 {
 		var p struct {
-			Name string `json:"name"`
+			Name      string          `json:"name"`
+			Arguments json.RawMessage `json:"arguments"`
 		}
 		_ = json.Unmarshal(rpc.Params, &p)
 		toolName = p.Name
-		if allowed, reason := checkToolPolicy(*upObj, toolName); !allowed {
+		allowed, reason := checkToolPolicy(*upObj, toolName)
+		if allowed {
+			allowed, reason = checkArgumentsPolicy(p.Arguments)
+		}
+		if !allowed {
 			s.store.addAudit(AuditEvent{
 				OwnerID:    keyObj.OwnerID,
 				UpstreamID: upID,
@@ -517,6 +525,10 @@ func main() {
 	mux.HandleFunc("GET /app", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write([]byte(indexHTML))
+	})
+	mux.HandleFunc("GET /docs", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte(docsHTML))
 	})
 	mux.HandleFunc("GET /styles.css", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")

@@ -125,3 +125,33 @@ func scrubSecrets(s string) string {
 	out = secretPatterns[2].ReplaceAllString(out, "${1}[REDACTED]${2}")
 	return out
 }
+
+type argRule struct {
+	name string
+	re   *regexp.Regexp
+}
+
+var dangerousArgRules = []argRule{
+	{"sql_drop", regexp.MustCompile(`(?i)\bDROP\s+(TABLE|DATABASE|SCHEMA|INDEX|VIEW)\b`)},
+	{"sql_truncate", regexp.MustCompile(`(?i)\bTRUNCATE\s+(TABLE\s+)?\w+`)},
+	{"sql_delete_from", regexp.MustCompile(`(?i)\bDELETE\s+FROM\s+\w+`)},
+	{"sql_alter", regexp.MustCompile(`(?i)\bALTER\s+(TABLE|DATABASE|SCHEMA|ROLE|USER)\b`)},
+	{"sql_grant_revoke", regexp.MustCompile(`(?i)\b(GRANT|REVOKE)\s+\w+`)},
+	{"shell_rm_rf", regexp.MustCompile(`(?i)\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r`)},
+	{"shell_sudo", regexp.MustCompile(`(?i)\bsudo\s+`)},
+	{"shell_mkfs_dd", regexp.MustCompile(`(?i)\b(mkfs\.|dd\s+if=)`)},
+}
+
+// checkArgumentsPolicy scans serialized tool arguments for dangerous SQL or shell mutations.
+func checkArgumentsPolicy(rawArgs json.RawMessage) (bool, string) {
+	if len(rawArgs) == 0 {
+		return true, ""
+	}
+	s := string(rawArgs)
+	for _, r := range dangerousArgRules {
+		if r.re.MatchString(s) {
+			return false, "arg_policy:" + r.name
+		}
+	}
+	return true, ""
+}
