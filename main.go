@@ -377,10 +377,33 @@ func (s *Server) handleListState(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (s *Server) currentUserOrAPIKey(r *http.Request) (string, bool) {
+	if uid, _, ok := s.currentUser(r); ok {
+		return uid, true
+	}
+	rawKey := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
+	if rawKey == "" {
+		rawKey = strings.TrimSpace(r.Header.Get("X-API-Key"))
+	}
+	if rawKey == "" {
+		return "", false
+	}
+	kh := hashKey(rawKey)
+	s.store.mu.RLock()
+	defer s.store.mu.RUnlock()
+	for i := range s.store.state.Keys {
+		k := &s.store.state.Keys[i]
+		if constEq(k.Hash, kh) && !k.Revoked {
+			return k.OwnerID, true
+		}
+	}
+	return "", false
+}
+
 func (s *Server) handleCreateUpstream(w http.ResponseWriter, r *http.Request) {
-	uid, _, ok := s.currentUser(r)
+	uid, ok := s.currentUserOrAPIKey(r)
 	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "sign in required"})
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "sign in or valid API key required"})
 		return
 	}
 	var in struct {
@@ -515,6 +538,12 @@ Use RelayGate in front of any JSON-RPC or Streamable HTTP (SSE) MCP server to bl
 2. Send your scoped RelayGate API key in the Authorization header:
    Authorization: Bearer <rg_live_key>
 3. Always include Accept: application/json, text/event-stream for Streamable HTTP servers.
+
+## Creating a Proxy Endpoint Programmatically (AI Agents)
+POST https://relaygate.buildstacklab.space/api/upstreams
+Authorization: Bearer <rg_live_key>
+Content-Type: application/json
+{"name":"my-mcp","url":"https://example.com/mcp","block_rules":["delete_*","drop_*","exec_*"]}
 
 ## Always-On Protection
 - Tool-name glob block/allow rules (default blocks: delete_*, drop_*, exec_*)
