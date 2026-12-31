@@ -1,0 +1,7 @@
+.env
+.env.*
+data/
+toolgate
+toolgate.new
+*.log
+.DS_Store

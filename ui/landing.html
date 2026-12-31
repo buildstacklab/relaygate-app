@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RelayGate — Firewall &amp; Audit Proxy for AI Agent Tools</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='2'/%3E%3Ctext x='28' y='43' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ERG%3C/text%3E%3Ccircle cx='50' cy='15' r='6' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css?v=14" />
+</head>
+<body class="lx-body">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">RG</span>
+      <span>RelayGate</span>
+    </div>
+    <div class="top-right">
+      <a class="lx-nav-link" href="#features">Features</a>
+      <a class="lx-nav-link" href="https://relaycord.buildstacklab.space" target="_blank" rel="noopener">RelayCord</a>
+      <a class="btn btn-sm lp-cta-link" href="/app">Open Console</a>
+    </div>
+  </header>
+
+  <main class="container lx-main">
+    <section class="lp-hero">
+      <div class="sc-badge"><span class="sc-dot"></span> MCP Firewall &amp; Audit Proxy</div>
+      <h1 class="lx-title">Every AI agent tool call,<br />kept <em class="lx-em">safe</em> in production.</h1>
+      <p class="lp-sub">Drop one proxy URL in front of any MCP server to block destructive tools, cap runaway loops, scrub leaked secrets, and revoke keys instantly.</p>
+      <div class="lp-actions">
+        <a class="btn lp-btn-primary" href="/app">Start free with Google / GitHub</a>
+        <a class="btn-ghost lp-btn" href="/app">Open Console →</a>
+      </div>
+    </section>
+
+    <section class="lx-mock">
+      <div class="lx-mock-bar">
+        <span class="lx-mock-path">prod / <strong>mcp-firewall</strong></span>
+        <span class="lx-mock-live">● Enforcing rules · &lt;2ms overhead</span>
+      </div>
+      <div class="lx-mock-grid">
+        <div class="lx-mock-left">
+          <div class="lx-ev">
+            <div class="lx-ev-top"><span class="lx-ev-dot ok"></span><strong>initialize</strong><span class="lx-ev-ms">1.4ms</span></div>
+            <p>Proxied Streamable HTTP SSE session to <code>mcp.context7.com</code> — <strong>ALLOWED 200</strong>.</p>
+          </div>
+          <div class="lx-ev">
+            <div class="lx-ev-top"><span class="lx-ev-dot blk"></span><strong>delete_users</strong><span class="lx-ev-ms">0.3ms</span></div>
+            <p>Matched rule <code>delete_*</code> — stopped with <strong>BLOCKED 403</strong> before reaching upstream.</p>
+          </div>
+          <div class="lx-ev">
+            <div class="lx-ev-top"><span class="lx-ev-dot wrn"></span><strong>fetch_config</strong><span class="lx-ev-ms">2.1ms</span></div>
+            <p>Detected bearer token in payload — auto-scrubbed as <code>[REDACTED]</code>.</p>
+          </div>
+        </div>
+        <div class="lx-mock-right">
+          <div class="lx-code-lbl">STREAMABLE HTTP MCP PROXY</div>
+          <pre class="lx-pre">POST https://relaygate.buildstacklab.space/mcp/up_prod
+Authorization: Bearer rg_live_••••
+
+{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "params": {
+    "name": "delete_users"
+  }
+}</pre>
+          <div class="lx-code-foot">
+            <span>Zero inline scripts · A+ CSP</span>
+            <span>TLS 1.3</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lx-marquee-wrap">
+      <div class="lx-strip-lbl lx-mq-lbl">PROTECTS ANY MCP SERVER</div>
+      <div class="lx-marquee">
+        <div class="lx-mq-track">
+          <span class="mq-chip">GitHub MCP</span>
+          <span class="mq-chip">Postgres MCP</span>
+          <span class="mq-chip">Stripe MCP</span>
+          <span class="mq-chip">Slack MCP</span>
+          <span class="mq-chip">Context7</span>
+          <span class="mq-chip">DeepWiki</span>
+          <span class="mq-chip">Cloudflare Docs</span>
+          <span class="mq-chip">Supabase MCP</span>
+          <span class="mq-chip">Linear MCP</span>
+          <span class="mq-chip">Notion MCP</span>
+          <span class="mq-chip">Figma MCP</span>
+          <span class="mq-chip">Sentry MCP</span>
+          <span class="mq-chip">Hugging Face</span>
+          <span class="mq-chip">GitMCP</span>
+          <span class="mq-chip">Redis MCP</span>
+          <span class="mq-chip">Jira MCP</span>
+          <span class="mq-chip" aria-hidden="true">GitHub MCP</span>
+          <span class="mq-chip" aria-hidden="true">Postgres MCP</span>
+          <span class="mq-chip" aria-hidden="true">Stripe MCP</span>
+          <span class="mq-chip" aria-hidden="true">Slack MCP</span>
+          <span class="mq-chip" aria-hidden="true">Context7</span>
+          <span class="mq-chip" aria-hidden="true">DeepWiki</span>
+          <span class="mq-chip" aria-hidden="true">Cloudflare Docs</span>
+          <span class="mq-chip" aria-hidden="true">Supabase MCP</span>
+          <span class="mq-chip" aria-hidden="true">Linear MCP</span>
+          <span class="mq-chip" aria-hidden="true">Notion MCP</span>
+          <span class="mq-chip" aria-hidden="true">Figma MCP</span>
+          <span class="mq-chip" aria-hidden="true">Sentry MCP</span>
+          <span class="mq-chip" aria-hidden="true">Hugging Face</span>
+          <span class="mq-chip" aria-hidden="true">GitMCP</span>
+          <span class="mq-chip" aria-hidden="true">Redis MCP</span>
+          <span class="mq-chip" aria-hidden="true">Jira MCP</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="lx-split-feat">
+      <div>
+        <h2 class="lx-feat-h2">Engineered to stop bad calls <em>before</em> they land.</h2>
+      </div>
+      <p class="lx-feat-p">Replace blind direct MCP access with one clean proxy layer built for production teams — scoped keys, glob block rules, secret scrubbing, and instant revoke in 2 minutes.</p>
+    </section>
+
+    <section class="lp-grid">
+      <div class="card lx-card">
+        <h3>Allow / Block Rules</h3>
+        <p class="muted">Block <code>delete_*</code>, <code>drop_*</code>, and <code>exec_*</code> using simple glob patterns before they reach your real server.</p>
+      </div>
+      <div class="card lx-card">
+        <h3>Loop Killer &amp; Kill Switch</h3>
+        <p class="muted">Per-key req/min caps stop runaway loops. Revoking a key returns structured <code>401 stop_listening</code>.</p>
+      </div>
+      <div class="card lx-card">
+        <h3>Secret Scrubbing</h3>
+        <p class="muted">Automatically redacts API keys, Bearer tokens, and credentials from upstream responses before they reach an LLM.</p>
+      </div>
+    </section>
+
+    <footer class="lp-footer">
+      <span>© 2026 RelayGate · A BuildStack Lab product</span>
+      <div class="lp-foot-links">
+        <a href="/app">Console</a>
+        <a href="https://relaycord.buildstacklab.space" target="_blank" rel="noopener">RelayCord</a>
+        <a href="https://buildstacklab.space" target="_blank" rel="noopener">BuildStack Lab</a>
+        <a href="/api/health">Health</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
