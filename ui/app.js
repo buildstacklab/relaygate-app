@@ -50,9 +50,10 @@ function renderUpstreams() {
   document.getElementById("upBody").innerHTML = slice.length
     ? slice.map(u => {
         const proxyUrl = `${location.origin}/mcp/${u.id}`;
+        const prompt = `Connect to my MCP server "${u.name}" through RelayGate (${proxyUrl}). Read ${location.origin}/llms.txt for setup instructions. Send my RelayGate API key in the Authorization: Bearer <key> header.`;
         return `<tr>
           <td>${esc(u.name)}</td>
-          <td><code>/mcp/${esc(u.id)}</code><button type="button" class="copy-mini" data-copy="${esc(proxyUrl)}">Copy</button></td>
+          <td><code>/mcp/${esc(u.id)}</code><button type="button" class="copy-mini" data-copy="${esc(proxyUrl)}">Copy</button><button type="button" class="copy-mini" data-copy="${esc(prompt)}">Copy Prompt</button></td>
           <td class="muted">${esc(u.url)}</td>
           <td>${(u.block_rules || []).map(r => `<code>${esc(r)}</code>`).join(" ")}</td>
         </tr>`;

@@ -503,6 +503,32 @@ func main() {
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "service": "relaygate"})
 	})
+	mux.HandleFunc("GET /llms.txt", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = w.Write([]byte(`# RelayGate — Firewall & Audit Proxy for MCP Servers
+
+Use RelayGate in front of any JSON-RPC or Streamable HTTP (SSE) MCP server to block destructive tools, scan SQL/shell arguments, scrub secrets, enforce rate limits, and audit every call.
+
+## Connecting an AI Client
+1. Replace the upstream MCP server URL with your RelayGate proxy URL:
+   POST https://relaygate.buildstacklab.space/mcp/<upstream_id>
+2. Send your scoped RelayGate API key in the Authorization header:
+   Authorization: Bearer <rg_live_key>
+3. Always include Accept: application/json, text/event-stream for Streamable HTTP servers.
+
+## Always-On Protection
+- Tool-name glob block/allow rules (default blocks: delete_*, drop_*, exec_*)
+- Deep argument scanning (blocks DROP TABLE/DATABASE, TRUNCATE, DELETE FROM, ALTER, GRANT/REVOKE, rm -rf, sudo, mkfs., dd if=)
+- Automatic secret redaction on upstream responses
+- Per-key rate limiting & instant revoke (HTTP 401/403)
+- Live Audit Log of every proxied call
+
+## Links
+- Console: https://relaygate.buildstacklab.space/app
+- Docs: https://relaygate.buildstacklab.space/docs
+- Source (MIT): https://github.com/buildstacklab/relaygate-app
+`))
+	})
 	mux.HandleFunc("GET /api/auth/me", srv.handleAuthMe)
 	mux.HandleFunc("POST /api/auth/signup", srv.handleAuthSignup)
 	mux.HandleFunc("POST /api/auth/login", srv.handleAuthLogin)
