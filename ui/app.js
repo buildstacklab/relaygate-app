@@ -230,6 +230,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     setTimeout(() => { btn.textContent = old; }, 1200);
   });
 
+  const copyCreateBtn = document.getElementById("copyCreatePromptBtn");
+  if (copyCreateBtn) {
+    copyCreateBtn.addEventListener("click", () => {
+      const prompt = `Create a new RelayGate proxy endpoint for my MCP server. Read ${location.origin}/llms.txt for the API contract, then POST ${location.origin}/api/upstreams with Authorization: Bearer <rg_live_key> and JSON {"name":"<name>","url":"<mcp_url>","block_rules":["delete_*","drop_*","exec_*"]}. Return the generated proxy URL.`;
+      navigator.clipboard.writeText(prompt);
+      const old = copyCreateBtn.textContent;
+      copyCreateBtn.textContent = "Copied!";
+      setTimeout(() => { copyCreateBtn.textContent = old; }, 1200);
+    });
+  }
+
   document.getElementById("upForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const block = document.getElementById("upBlock").value.split(",").map(s => s.trim()).filter(Boolean);
