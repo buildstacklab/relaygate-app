@@ -6,7 +6,7 @@
   <title>RelayGate — MCP Firewall &amp; Audit Proxy</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='2'/%3E%3Ctext x='28' y='43' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ERG%3C/text%3E%3Ccircle cx='50' cy='15' r='6' fill='%2334d399'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/styles.css?v=18" />
-  <script src="/app.js?v=21" defer></script>
+  <script src="/app.js?v=22" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -118,14 +118,22 @@
             <button id="openHubModalBtn" class="btn btn-outline btn-sm" type="button">Hub / Connect</button>
             <button id="toggleUpFormBtn" class="btn btn-sm" type="button">+ Add Upstream</button>
           </div>
-          <form id="upForm" class="form fold-form hidden">
+          <div id="upModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="upModalTitle">
+            <div class="modal-card">
+              <div class="modal-head">
+                <h3 id="upModalTitle">Add Upstream MCP Server</h3>
+                <button id="closeUpModalBtn" class="btn btn-outline btn-sm" type="button">Close</button>
+              </div>
+              <form id="upForm" class="form">
             <label>Name <input id="upName" placeholder="prod-postgres-mcp" required /></label>
             <label>Upstream URL <input id="upUrl" type="url" placeholder="https://example.com/mcp" required /></label>
             <label>Block Rules (comma-separated globs) <input id="upBlock" value="delete_*, drop_*, exec_*" /></label>
             <label>Allow Rules (optional) <input id="upAllow" placeholder="read_*, list_*" /></label>
             <p class="muted">Always on: SQL/shell argument scanning (<code>DROP TABLE</code>, <code>DELETE FROM</code>, <code>ALTER</code>, <code>rm -rf</code>, <code>sudo</code>) and secret scrubbing. If Allow Rules are set, only matching tools are permitted.</p>
             <button type="submit" class="btn btn-full">Create Proxy Endpoint</button>
-          </form>
+              </form>
+            </div>
+          </div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Name</th><th>Proxy Endpoint</th><th>Target URL</th><th>Block Rules</th></tr></thead>

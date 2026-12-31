@@ -230,6 +230,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     setTimeout(() => { btn.textContent = old; }, 1200);
   });
 
+  const upModal = document.getElementById("upModal");
+  const openUpBtn = document.getElementById("toggleUpFormBtn");
+  const closeUpBtn = document.getElementById("closeUpModalBtn");
+  if (openUpBtn && upModal) {
+    openUpBtn.addEventListener("click", () => upModal.classList.remove("hidden"));
+  }
+  if (closeUpBtn && upModal) {
+    closeUpBtn.addEventListener("click", () => upModal.classList.add("hidden"));
+  }
+  if (upModal) {
+    upModal.addEventListener("click", (e) => {
+      if (e.target === upModal) upModal.classList.add("hidden");
+    });
+  }
+
   const hubModal = document.getElementById("hubModal");
   const openHubModalBtn = document.getElementById("openHubModalBtn");
   const closeHubModalBtn = document.getElementById("closeHubModalBtn");
