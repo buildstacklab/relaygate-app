@@ -1,5 +1,7 @@
 # RelayGate
 
+[![buildstacklab/relaygate-app MCP server](https://glama.ai/mcp/servers/buildstacklab/relaygate-app/badges/score.svg)](https://glama.ai/mcp/servers/buildstacklab/relaygate-app)
+
 **Lightweight security firewall, rate limiter, and audit proxy for MCP servers.**
 
 Put RelayGate in front of any JSON-RPC or Streamable HTTP (SSE) MCP endpoint to block destructive tools (`delete_*`), stop runaway agent loops, and keep a clean audit trail — without modifying your upstream MCP server.
