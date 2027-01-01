@@ -93,6 +93,74 @@ func (s *Server) handleCreateHub(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, h)
 }
 
+func (s *Server) handleDeleteHub(w http.ResponseWriter, r *http.Request) {
+	uid, ok := s.currentUserOrAPIKey(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "sign in or valid API key required"})
+		return
+	}
+	id := strings.TrimSpace(r.PathValue("id"))
+	if id == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "hub id required"})
+		return
+	}
+	s.store.mu.Lock()
+	kept := s.store.state.Hubs[:0]
+	deleted := 0
+	for _, h := range s.store.state.Hubs {
+		if h.ID == id && h.OwnerID == uid {
+			deleted++
+			continue
+		}
+		kept = append(kept, h)
+	}
+	s.store.state.Hubs = kept
+	if deleted > 0 {
+		_ = s.store.saveLocked()
+	}
+	s.store.mu.Unlock()
+	if deleted == 0 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "hub not found"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]int{"deleted": deleted})
+}
+
+func (s *Server) handleBulkDeleteHubs(w http.ResponseWriter, r *http.Request) {
+	uid, ok := s.currentUserOrAPIKey(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "sign in or valid API key required"})
+		return
+	}
+	var in struct {
+		IDs []string `json:"ids"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&in); err != nil || len(in.IDs) == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "ids array required"})
+		return
+	}
+	drop := make(map[string]bool, len(in.IDs))
+	for _, id := range in.IDs {
+		drop[strings.TrimSpace(id)] = true
+	}
+	s.store.mu.Lock()
+	kept := s.store.state.Hubs[:0]
+	deleted := 0
+	for _, h := range s.store.state.Hubs {
+		if drop[h.ID] && h.OwnerID == uid {
+			deleted++
+			continue
+		}
+		kept = append(kept, h)
+	}
+	s.store.state.Hubs = kept
+	if deleted > 0 {
+		_ = s.store.saveLocked()
+	}
+	s.store.mu.Unlock()
+	writeJSON(w, http.StatusOK, map[string]int{"deleted": deleted})
+}
+
 func parseMCPTools(raw []byte) []map[string]any {
 	// Handle both plain JSON and SSE "data: {...}" lines
 	if idx := bytes.Index(raw, []byte("data:")); idx >= 0 {
@@ -279,10 +347,7 @@ func (s *Server) handleHubMCP(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
-		allowed, reason := checkToolPolicy(*target, realTool)
-		if allowed {
-			allowed, reason = checkArgumentsPolicy(p.Arguments)
-		}
+		allowed, reason := evaluateToolCall(*target, realTool, p.Arguments)
 		if !allowed {
 			s.store.addAudit(AuditEvent{
 				OwnerID:    keyObj.OwnerID,
@@ -314,7 +379,7 @@ func (s *Server) handleHubMCP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		req.Header.Set("Content-Type", "application/json")
-		if acc := r.Header.Get("Accept"); acc != "" {
+		if acc := r.Header.Get("Accept"); strings.Contains(acc, "text/event-stream") && strings.Contains(acc, "application/json") {
 			req.Header.Set("Accept", acc)
 		} else {
 			req.Header.Set("Accept", "application/json, text/event-stream")

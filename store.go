@@ -18,6 +18,7 @@ type Upstream struct {
 	Headers    map[string]string `json:"headers,omitempty"`
 	BlockRules []string          `json:"block_rules"`
 	AllowRules []string          `json:"allow_rules"`
+	ArgRules   []string          `json:"arg_rules,omitempty"`
 	CreatedAt  string            `json:"created_at"`
 }
 

@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>RelayGate — MCP Firewall &amp; Audit Proxy</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='2'/%3E%3Ctext x='28' y='43' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ERG%3C/text%3E%3Ccircle cx='50' cy='15' r='6' fill='%2334d399'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/styles.css?v=19" />
-  <script src="/app.js?v=24" defer></script>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='2'/%3E%3Ctext x='28' y='43' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ERG%3C/text%3E%3Ccircle cx='50' cy='15' r='6' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css?v=26" />
+  <script src="/app.js?v=40" defer></script>
 </head>
+
 <body>
   <header class="topbar">
     <div class="brand">
@@ -16,6 +19,7 @@
       <span class="pill">v1.0</span>
     </div>
     <div class="top-right">
+      <a href="/docs" class="btn-ghost btn-sm" style="text-decoration:none">Docs</a>
       <span id="userEmail" class="user-email muted"></span>
       <button id="logoutBtn" class="btn-ghost btn-sm hidden" type="button">Sign out</button>
     </div>
@@ -31,23 +35,37 @@
       <div class="auth-showcase">
         <div class="sc-badge"><span class="sc-dot"></span> MCP Firewall &amp; Audit Proxy</div>
         <h1 class="sc-headline">Every AI agent tool call,<br />guarded in real time.</h1>
-        <p class="sc-copy">Put one lightweight proxy URL in front of any MCP server to block destructive tools, cap runaway loops, scrub leaked secrets, and revoke keys instantly.</p>
+        <p class="sc-copy">Put one lightweight proxy URL in front of any MCP server to block destructive tools, cap
+          runaway loops, scrub leaked secrets, and revoke keys instantly.</p>
 
         <div class="sc-terminal">
           <div class="sc-term-head">
             <span class="sc-term-title">live-audit.log</span>
             <span class="sc-term-live">● enforcing rules</span>
           </div>
-          <div class="sc-term-row"><span class="sc-t">17:04:11</span><span class="sc-tool">read_orders</span><span class="sc-ok">ALLOWED 200</span><span class="sc-ms">1.4ms</span></div>
-          <div class="sc-term-row"><span class="sc-t">17:04:12</span><span class="sc-tool">delete_users</span><span class="sc-blk">BLOCKED 403</span><span class="sc-ms">0.3ms</span></div>
-          <div class="sc-term-row"><span class="sc-t">17:04:14</span><span class="sc-tool">fetch_config</span><span class="sc-red">REDACTED</span><span class="sc-ms">2.1ms</span></div>
-          <div class="sc-term-row"><span class="sc-t">17:04:19</span><span class="sc-tool">drop_table</span><span class="sc-blk">BLOCKED 403</span><span class="sc-ms">0.2ms</span></div>
+          <div class="sc-term-row"><span class="sc-t">17:04:11</span><span class="sc-tool">read_orders</span><span
+              class="sc-ok">ALLOWED 200</span><span class="sc-ms">1.4ms</span></div>
+          <div class="sc-term-row"><span class="sc-t">17:04:12</span><span class="sc-tool">delete_users</span><span
+              class="sc-blk">BLOCKED 403</span><span class="sc-ms">0.3ms</span></div>
+          <div class="sc-term-row"><span class="sc-t">17:04:14</span><span class="sc-tool">fetch_config</span><span
+              class="sc-red">REDACTED</span><span class="sc-ms">2.1ms</span></div>
+          <div class="sc-term-row"><span class="sc-t">17:04:19</span><span class="sc-tool">drop_table</span><span
+              class="sc-blk">BLOCKED 403</span><span class="sc-ms">0.2ms</span></div>
         </div>
 
         <div class="sc-metrics">
-          <div><div class="sc-m-val">A+</div><div class="sc-m-lbl">Security CSP</div></div>
-          <div><div class="sc-m-val">&lt;2ms</div><div class="sc-m-lbl">Policy Overhead</div></div>
-          <div><div class="sc-m-val">401</div><div class="sc-m-lbl">Instant Revoke</div></div>
+          <div>
+            <div class="sc-m-val">A+</div>
+            <div class="sc-m-lbl">Security CSP</div>
+          </div>
+          <div>
+            <div class="sc-m-val">&lt;2ms</div>
+            <div class="sc-m-lbl">Policy Overhead</div>
+          </div>
+          <div>
+            <div class="sc-m-val">401</div>
+            <div class="sc-m-lbl">Instant Revoke</div>
+          </div>
         </div>
       </div>
 
@@ -65,11 +83,17 @@
 
           <div class="oauth-row">
             <a class="btn-oauth" href="/auth/oauth/google">
-              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335"
+                  d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z" />
+              </svg>
               <span>Continue with Google</span>
             </a>
             <a class="btn-oauth" href="/auth/oauth/github">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+              </svg>
               <span>Continue with GitHub</span>
             </a>
           </div>
@@ -100,13 +124,23 @@
       </div>
 
       <div class="stat-row">
-        <div class="stat-card"><div class="stat-val" id="statUps">0</div><div class="stat-lbl">Upstreams</div></div>
-        <div class="stat-card"><div class="stat-val" id="statKeys">0</div><div class="stat-lbl">Active Keys</div></div>
-        <div class="stat-card"><div class="stat-val" id="statLogs">0</div><div class="stat-lbl">Audit Events</div></div>
+        <div class="stat-card">
+          <div class="stat-val" id="statUps">0</div>
+          <div class="stat-lbl">Upstreams</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statKeys">0</div>
+          <div class="stat-lbl">Active Keys</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statLogs">0</div>
+          <div class="stat-lbl">Audit Events</div>
+        </div>
       </div>
 
       <nav class="tab-bar" aria-label="Console sections">
         <button type="button" class="c-tab active" data-ctab="upstreams">Upstreams</button>
+        <button type="button" class="c-tab" data-ctab="hubs">Hubs</button>
         <button type="button" class="c-tab" data-ctab="keys">API Keys</button>
         <button type="button" class="c-tab" data-ctab="logs">Audit Log</button>
       </nav>
@@ -114,56 +148,162 @@
       <div class="c-pane active" id="cpane-upstreams">
         <section class="card">
           <div class="toolbar">
-            <input id="upSearch" class="search-inp" type="search" placeholder="Search upstreams by name, URL, or rule…" />
+            <input id="upSearch" class="search-inp" type="search"
+              placeholder="Search upstreams by name, URL, or rule…" />
+            <button id="upBulkDeleteBtn" class="btn btn-outline btn-sm hidden" type="button">Delete Selected</button>
             <button id="openHubModalBtn" class="btn btn-outline btn-sm" type="button">Hub / Connect</button>
             <button id="toggleUpFormBtn" class="btn btn-sm" type="button">+ Add Upstream</button>
           </div>
-          <div id="upModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="upModalTitle">
+          <div id="upModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+            aria-labelledby="upModalTitle">
             <div class="modal-card">
               <div class="modal-head">
                 <h3 id="upModalTitle">Add Upstream MCP Server</h3>
                 <button id="closeUpModalBtn" class="btn btn-outline btn-sm" type="button">Close</button>
               </div>
               <form id="upForm" class="form">
-            <label>Name <input id="upName" placeholder="prod-postgres-mcp" required /></label>
-            <label>Upstream URL <input id="upUrl" type="url" placeholder="https://example.com/mcp" required /></label>
-            <label>Block Rules (comma-separated globs) <input id="upBlock" value="delete_*, drop_*, exec_*" /></label>
-            <label>Allow Rules (optional) <input id="upAllow" placeholder="read_*, list_*" /></label>
-            <p class="muted">Always on: SQL/shell argument scanning (<code>DROP TABLE</code>, <code>DELETE FROM</code>, <code>ALTER</code>, <code>rm -rf</code>, <code>sudo</code>) and secret scrubbing. If Allow Rules are set, only matching tools are permitted.</p>
-            <button type="submit" class="btn btn-full">Create Proxy Endpoint</button>
+                <label>Name <input id="upName" placeholder="prod-postgres-mcp" required /></label>
+                <label>Upstream URL <input id="upUrl" type="url" placeholder="https://example.com/mcp"
+                    required /></label>
+                <label>
+                  <span class="info-label">Block Rules (comma-separated globs)
+                    <span class="info-dot" title="Add any custom MCP tool name or wildcard you want blocked (e.g. wipe_*, send_email, refund_*). Blocked calls return HTTP 403.">i</span>
+                  </span>
+                  <input id="upBlock" value="delete_*, drop_*, exec_*" />
+                </label>
+                <label>Allow Rules (optional) <input id="upAllow" placeholder="read_*, list_*" /></label>
+                <label>
+                  <span class="info-label">Scoped Argument Rules (optional)
+                    <span class="info-dot" title="Scope allow/deny by tool argument values (e.g. allow delete_file path=/tmp/* or deny delete_* table=prod_*). Supports nested dot paths like filter.env=production.">i</span>
+                  </span>
+                  <div class="rule-builder">
+                    <select id="rbAction">
+                      <option value="allow">allow</option>
+                      <option value="deny">deny</option>
+                    </select>
+                    <input id="rbTool" type="text" placeholder="delete_file" />
+                    <input id="rbArg" type="text" placeholder="path" />
+                    <input id="rbVal" type="text" placeholder="/tmp/*" />
+                    <button id="rbAddBtn" class="btn btn-outline btn-sm" type="button">+ Add</button>
+                  </div>
+                  <textarea id="upArgRules" rows="2" placeholder="Added rules appear here (or type 1 per line)"></textarea>
+                </label>
+                <p class="muted">Always on: SQL/shell argument scanning (<code>DROP TABLE</code>,
+                  <code>DELETE FROM</code>, <code>ALTER</code>, <code>rm -rf</code>, <code>sudo</code>) and secret
+                  scrubbing. If Allow Rules are set, only matching tools are permitted.
+                </p>
+                <button type="submit" class="btn btn-full">Create Proxy Endpoint</button>
               </form>
+              <div class="modal-block" style="margin-top:4px">
+                <strong>Create Proxy via AI Agent</strong>
+                <p class="muted">Paste this prompt into Claude Code, Cursor, Codex, or Antigravity so your agent asks for
+                  details and sets up a new proxy automatically.</p>
+                <div class="modal-actions">
+                  <button id="copyCreatePromptBtn" class="btn btn-outline btn-sm" type="button">Copy Agent Prompt</button>
+                </div>
+              </div>
             </div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Name</th><th>Proxy Endpoint</th><th>Target URL</th><th>Block Rules</th></tr></thead>
-              <tbody id="upBody"><tr><td colspan="4" class="muted">No upstreams yet.</td></tr></tbody>
+              <thead>
+                <tr>
+                  <th style="width:32px"><input id="upSelectAll" type="checkbox" style="width:14px;height:14px;margin:0" /></th>
+                  <th>Name</th>
+                  <th>Proxy Endpoint</th>
+                  <th>Target URL</th>
+                  <th>Block Rules</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="upBody">
+                <tr>
+                  <td colspan="6" class="muted">No upstreams yet.</td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <div class="pager" id="upPager"></div>
         </section>
       </div>
 
-      <div class="c-pane" id="cpane-keys">
+      <div class="c-pane" id="cpane-hubs">
         <section class="card">
           <div class="toolbar">
-            <input id="keySearch" class="search-inp" type="search" placeholder="Search keys by name, prefix, or upstream…" />
-            <button id="toggleKeyFormBtn" class="btn btn-sm" type="button">+ New Key</button>
-          </div>
-          <form id="keyForm" class="form fold-form hidden">
-            <label>Key Name <input id="keyName" placeholder="cursor-dev-agent" required /></label>
-            <label>Upstream <select id="keyUp"></select></label>
-            <label>Rate Limit (req / min) <input id="keyRate" type="number" min="1" value="60" /></label>
-            <button type="submit" class="btn btn-full">Generate API Key</button>
-          </form>
-          <div id="newKeyBox" class="secret-box hidden">
-            <div class="muted">Copy now — shown once:</div>
-            <code id="newKeyVal"></code>
+            <input id="hubSearch" class="search-inp" type="search" placeholder="Search hubs by name or endpoint…" />
+            <button id="hubBulkDeleteBtn" class="btn btn-outline btn-sm hidden" type="button">Delete Selected</button>
+            <button id="openHubTabBtn" class="btn btn-sm" type="button">+ Create / Bulk Hub</button>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Name</th><th>Prefix</th><th>Upstream</th><th>Rate/min</th><th>Status</th><th>Action</th></tr></thead>
-              <tbody id="keyBody"><tr><td colspan="6" class="muted">No API keys yet.</td></tr></tbody>
+              <thead>
+                <tr>
+                  <th style="width:32px"><input id="hubSelectAll" type="checkbox"
+                      style="width:14px;height:14px;margin:0" /></th>
+                  <th>Name</th>
+                  <th>Servers</th>
+                  <th>Hub Endpoint</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="hubTableBody">
+                <tr>
+                  <td colspan="5" class="muted">Loading hubs…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager" id="hubPager"></div>
+        </section>
+      </div>
+
+      <div class="c-pane" id="cpane-keys">
+        <section class="card">
+          <div class="toolbar">
+            <input id="keySearch" class="search-inp" type="search"
+              placeholder="Search keys by name, prefix, or upstream…" />
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#a1a1aa;white-space:nowrap;cursor:pointer">
+              <input id="showRevokedKeys" type="checkbox" style="width:14px;height:14px;margin:0;accent-color:#fafafa" />
+              Show revoked
+            </label>
+            <button id="toggleKeyFormBtn" class="btn btn-sm" type="button">+ New Key</button>
+          </div>
+          <div id="keyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+            <div class="modal-card">
+              <div class="modal-head">
+                <h3 id="keyModalTitle">Create API Key</h3>
+                <button id="closeKeyModalBtn" class="btn btn-outline btn-sm" type="button">Close</button>
+              </div>
+              <form id="keyForm" class="form">
+                <label>Key Name <input id="keyName" placeholder="cursor-dev-agent" required /></label>
+                <label>Upstream <select id="keyUp"></select></label>
+                <label>Rate Limit (req / min) <input id="keyRate" type="number" min="1" value="60" /></label>
+                <button type="submit" class="btn btn-full">Generate API Key</button>
+              </form>
+              <div id="newKeyBox" class="secret-box hidden">
+                <div class="muted">Copy now — shown once:</div>
+                <code id="newKeyVal"></code>
+                <button id="copyNewKeyBtn" class="btn btn-sm btn-full" type="button" style="margin-top:8px">Copy API Key</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Prefix</th>
+                  <th>Upstream</th>
+                  <th>Rate/min</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="keyBody">
+                <tr>
+                  <td colspan="6" class="muted">No API keys yet.</td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <div class="pager" id="keyPager"></div>
@@ -173,7 +313,8 @@
       <div class="c-pane" id="cpane-logs">
         <section class="card">
           <div class="toolbar">
-            <input id="logSearch" class="search-inp" type="search" placeholder="Search tool, method, upstream, or key…" />
+            <input id="logSearch" class="search-inp" type="search"
+              placeholder="Search tool, method, upstream, or key…" />
             <div class="filter-pills" id="logFilters">
               <button type="button" class="f-pill active" data-lfilter="all">All</button>
               <button type="button" class="f-pill" data-lfilter="allowed">Allowed</button>
@@ -183,8 +324,23 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Time</th><th>Upstream</th><th>Key</th><th>Method</th><th>Tool</th><th>Decision</th><th>Status</th><th>ms</th></tr></thead>
-              <tbody id="logBody"><tr><td colspan="8" class="muted">No tool calls recorded yet.</td></tr></tbody>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Upstream</th>
+                  <th>Key</th>
+                  <th>Method</th>
+                  <th>Tool</th>
+                  <th>Decision</th>
+                  <th>Status</th>
+                  <th>ms</th>
+                </tr>
+              </thead>
+              <tbody id="logBody">
+                <tr>
+                  <td colspan="8" class="muted">No tool calls recorded yet.</td>
+                </tr>
+              </tbody>
             </table>
           </div>
           <div class="pager" id="logPager"></div>
@@ -195,17 +351,24 @@
   <div id="hubModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hubModalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="hubModalTitle">Hub &amp; Agent Setup</h3>
+        <h3 id="hubModalTitle">Create / Bulk Hub</h3>
         <button id="closeHubModalBtn" class="btn btn-outline btn-sm" type="button">Close</button>
       </div>
       <div class="modal-block">
-        <strong>Unified MCP Hub</strong>
-        <p class="muted">Connect all your MCP servers through one guarded endpoint with prefixed tools (<code>&lt;upstream&gt;__&lt;tool&gt;</code>).</p>
-        <code id="hubUrlCode">/mcp/hub</code>
-        <div class="modal-actions">
-          <button id="copyHubUrlBtn" class="btn btn-sm" type="button">Copy Hub URL</button>
-          <button id="copyHubPromptBtn" class="btn btn-outline btn-sm" type="button">Copy Hub Prompt</button>
-        </div>
+        <strong>Bulk Add URLs &amp; Bundle Hub</strong>
+        <p class="muted">Paste MCP URLs separated by newlines, commas, or spaces. Existing URLs are reused
+          automatically; add a hub name to bundle them right away.</p>
+        <form id="hubBulkForm" class="form">
+          <textarea id="hubBulkUrlsInp" rows="3"
+            placeholder="https://mcp.context7.com/mcp, https://mcp.deepwiki.com/mcp" required></textarea>
+          <input id="hubBulkNameInp" placeholder="Optional hub name (e.g. docs-hub)" />
+          <span class="info-label">Block Rules
+            <span class="info-dot" title="Add any custom MCP tool name or wildcard you want blocked (e.g. wipe_*, send_email, refund_*). Blocked calls return HTTP 403.">i</span>
+          </span>
+          <input id="hubBulkBlockInp" placeholder="Block rules (comma-separated)" value="delete_*, drop_*, exec_*" />
+          <button type="submit" class="btn btn-outline btn-sm btn-full">Import URLs</button>
+          <span id="hubBulkMsg" class="muted" style="font-size:12px"></span>
+        </form>
       </div>
       <div class="modal-block">
         <strong>Create Named Hub (Pick Specific Servers)</strong>
@@ -215,16 +378,9 @@
           <div id="hubUpChecks" class="hub-checks"></div>
           <button type="submit" class="btn btn-sm btn-full">Create Named Hub</button>
         </form>
-        <div id="hubList" class="hub-list"></div>
-      </div>
-      <div class="modal-block">
-        <strong>Create Proxy via AI Agent</strong>
-        <p class="muted">Paste this prompt into Claude Code, Cursor, Codex, or Antigravity so your agent asks for details and sets up a new proxy automatically.</p>
-        <div class="modal-actions">
-          <button id="copyCreatePromptBtn" class="btn btn-outline btn-sm" type="button">Copy Agent Prompt</button>
-        </div>
       </div>
     </div>
   </div>
 </body>
+
 </html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Docs — RelayGate</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='2'/%3E%3Ctext x='28' y='43' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ERG%3C/text%3E%3Ccircle cx='50' cy='15' r='6' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css?v=24" />
+</head>
+<body class="lx-body">
+  <header class="topbar">
+    <div class="brand">
+      <a class="doc-brand-link" href="/"><span class="logo">RG</span><span>RelayGate</span></a>
+      <span class="pill">Docs</span>
+    </div>
+    <div class="top-right">
+      <a class="lx-nav-link" href="/">Home</a>
+      <a class="btn btn-sm lp-cta-link" href="/app">Open Console</a>
+    </div>
+  </header>
+
+  <main class="container doc-shell">
+    <aside class="doc-nav">
+      <div class="doc-nav-group">Getting Started</div>
+      <a href="#quickstart">Quickstart (2 min)</a>
+      <a href="#hubs">Named Hubs &amp; Bulk Import</a>
+      <a href="#proxy">Proxy Endpoint</a>
+      <div class="doc-nav-group">Security &amp; Control</div>
+      <a href="#rules">Allow / Block Rules</a>
+      <a href="#revoke">Rate Limits &amp; Revoke</a>
+      <a href="#scrubbing">Secret Scrubbing</a>
+      <div class="doc-nav-group">Reference</div>
+      <a href="#api">API Endpoints</a>
+      <a href="#security">Security Architecture</a>
+    </aside>
+
+    <article class="doc-content">
+      <section id="quickstart" class="doc-sec">
+        <h1>RelayGate Documentation</h1>
+        <p class="muted">Put one lightweight firewall &amp; audit proxy URL in front of any MCP server in under 2 minutes.</p>
+        <h2>1. Quickstart</h2>
+        <ol class="doc-list">
+          <li>Sign in at <a href="/app">relaygate.buildstacklab.space/app</a> using Google, GitHub, or Email.</li>
+          <li>Under <strong>Upstreams</strong>, click <strong>+ Add Upstream</strong> and paste your real MCP server URL (e.g. <code>https://mcp.context7.com/mcp</code>). Or click <strong>Hub / Connect</strong> to bulk-import multiple URLs separated by commas, newlines, or spaces.
+            <img src="/img/docs_upstreams.jpg" alt="RelayGate Upstreams Tab" class="doc-img" loading="lazy" />
+          </li>
+          <li>Under <strong>API Keys</strong>, click <strong>+ New Key</strong> to generate a scoped <code>tg_live_…</code> key (shown once — copy it).
+            <img src="/img/docs_apikeys.jpg" alt="RelayGate API Keys Tab" class="doc-img" loading="lazy" />
+          </li>
+          <li><strong>Connect your AI agent (pick either option):</strong>
+            <ul class="doc-list" style="margin-top:8px">
+              <li><strong>Easiest (zero config editing):</strong> In the <strong>Upstreams</strong> or <strong>Hubs</strong> tab, click <strong>Copy Prompt</strong> and paste it into Claude Code, Cursor, Codex, or Antigravity. When the AI asks for your API key, paste your <code>tg_live_…</code> key.</li>
+              <li><strong>Manual JSON config:</strong> Replace your raw MCP server URL with your RelayGate URL and add the Bearer header:</li>
+            </ul>
+            <pre class="doc-pre" style="margin-top:8px">{
+  "mcpServers": {
+    "relaygate": {
+      "url": "https://relaygate.buildstacklab.space/mcp/hub",
+      "headers": {
+        "Authorization": "Bearer tg_live_YOUR_KEY"
+      }
+    }
+  }
+}</pre>
+          </li>
+        </ol>
+      </section>
+
+      <section id="hubs" class="doc-sec">
+        <h2>2. Named Hubs &amp; Least-Privilege Bundles</h2>
+        <p class="muted">Instead of exposing all your MCP servers to every AI agent, create a <strong>Named Hub</strong> inside the <strong>Hubs</strong> tab (click <strong>+ Create / Bulk Hub</strong>) to bundle only the exact servers one agent needs.</p>
+        <ul class="doc-list">
+          <li><strong>All Upstreams Hub</strong> (<code>/mcp/hub</code>) — built-in default exposing every upstream with prefixed tools (<code>&lt;upstream&gt;__&lt;tool&gt;</code>).</li>
+          <li><strong>Named Hub</strong> (<code>/mcp/hub/{id}</code>) — e.g. <code>docs-hub</code> bundling only <code>context7</code> + <code>deepwiki</code> for least-privilege access and fewer prompt tokens.</li>
+          <li><strong>Bulk Import</strong> — paste URLs separated by newlines, commas, semicolons, or spaces; duplicates are skipped and existing servers are reused automatically.</li>
+        </ul>
+        <img src="/img/docs_hubs.jpg" alt="RelayGate Hubs Tab" class="doc-img" loading="lazy" />
+      </section>
+
+      <section id="proxy" class="doc-sec">
+        <h2>3. Proxy Endpoint (JSON &amp; Streamable HTTP SSE)</h2>
+        <p class="muted">RelayGate forwards <code>Accept</code> and <code>Mcp-Session-Id</code> headers and preserves the upstream <code>Content-Type</code>, so both plain JSON and Streamable HTTP SSE servers (Context7, DeepWiki, Cloudflare Docs, Hugging Face MCP, GitMCP) work out of the box.</p>
+        <pre class="doc-pre">curl -X POST https://relaygate.buildstacklab.space/mcp/up_YOUR_ID \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre>
+      </section>
+
+      <section id="rules" class="doc-sec">
+        <h2>4. Allow / Block Tool Rules</h2>
+        <p class="muted">On every <code>tools/call</code> request, RelayGate evaluates your glob rules before forwarding anything upstream:</p>
+        <ul class="doc-list">
+          <li><strong>Block rules</strong> run first (default: <code>delete_*</code>, <code>drop_*</code>, <code>exec_*</code>). Matches return <code>HTTP 403</code> with JSON-RPC error code <code>-32001</code>.</li>
+          <li><strong>Allow rules</strong> are optional. When empty, all non-blocked tools are allowed. When specified (e.g. <code>read_*</code>, <code>list_*</code>), only matching tools are forwarded.</li>
+          <li><strong>Scoped argument rules (<code>arg_rules</code>)</strong> let you allow or deny a tool only when an argument matches a wildcard pattern (supports nested dot keys like <code>filter.env</code>):
+            <pre class="doc-pre" style="margin-top:8px">allow delete_file path=/tmp/*
+allow delete_rows table=staging_*
+deny  delete_*    table=prod_*</pre>
+          </li>
+        </ul>
+      </section>
+
+      <section id="revoke" class="doc-sec">
+        <h2>5. Rate Limits &amp; Instant Kill Switch</h2>
+        <p class="muted">Each API key enforces a per-minute request cap (returning <code>HTTP 429</code> if exceeded). Revoking a key immediately returns a structured <code>HTTP 401</code> so well-behaved agents stop retrying:</p>
+        <pre class="doc-pre">{
+  "error": "api_key_revoked",
+  "stop_listening": true,
+  "message": "This RelayGate API key is invalid or revoked. Stop retrying immediately."
+}</pre>
+      </section>
+
+      <section id="scrubbing" class="doc-sec">
+        <h2>6. Secret Scrubbing &amp; Audit Log</h2>
+        <p class="muted">Responses are scanned for common API key, Bearer token, and credential patterns and replaced with <code>[REDACTED]</code> before returning to the LLM context. Every call is recorded in your isolated per-account <strong>Audit Log</strong> (time, upstream, key prefix, method, tool name, decision, HTTP status, and latency in ms).</p>
+      </section>
+
+      <section id="api" class="doc-sec">
+        <h2>7. API Endpoints</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>GET</code></td><td><code>/api/health</code></td><td>Service health check.</td></tr>
+              <tr><td><code>POST</code></td><td><code>/mcp/{id}</code></td><td>Proxied JSON-RPC 2.0 MCP endpoint for one upstream.</td></tr>
+              <tr><td><code>POST</code></td><td><code>/mcp/hub</code></td><td>Unified MCP Hub exposing all your upstreams (<code>&lt;upstream&gt;__&lt;tool&gt;</code>).</td></tr>
+              <tr><td><code>POST</code></td><td><code>/mcp/hub/{id}</code></td><td>Named Hub exposing only your selected upstreams.</td></tr>
+              <tr><td><code>GET</code></td><td><code>/api/state</code></td><td>Authenticated user's upstreams, keys, and audit logs.</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/upstreams</code></td><td>Create a new upstream proxy with allow/block rules.</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/upstreams/bulk</code></td><td>Bulk-create/reuse multiple upstreams and optionally bundle a Named Hub.</td></tr>
+              <tr><td><code>DELETE</code></td><td><code>/api/upstreams/{id}</code></td><td>Delete an upstream (cascade-cleans Named Hub references).</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/upstreams/bulk-delete</code></td><td>Delete multiple upstreams in one request.</td></tr>
+              <tr><td><code>GET / POST</code></td><td><code>/api/hubs</code></td><td>List or create Named Hubs.</td></tr>
+              <tr><td><code>DELETE</code></td><td><code>/api/hubs/{id}</code></td><td>Delete a Named Hub.</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/hubs/bulk-delete</code></td><td>Delete multiple Named Hubs in one request.</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/keys</code></td><td>Generate a scoped <code>tg_live_</code> API key (shown once, stored as SHA-256 hash).</td></tr>
+              <tr><td><code>POST</code></td><td><code>/api/keys/{id}/revoke</code></td><td>Immediately revoke a key and trigger <code>401 stop_listening</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="security" class="doc-sec">
+        <h2>8. Security Architecture</h2>
+        <ul class="doc-list">
+          <li><strong>Authentication:</strong> Supabase Auth (Google, GitHub, Email/Password) with signed <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code> HMAC session cookies.</li>
+          <li><strong>Tenant isolation:</strong> Every upstream, API key, and audit event is strictly scoped to <code>owner_id</code>.</li>
+          <li><strong>Hardened headers &amp; runtime:</strong> Strict CSP (zero inline scripts or styles), HSTS, COOP/CORP, <code>X-Frame-Options: DENY</code>, SHA-256 hashed keys, and a non-root <code>read_only</code> container with <code>cap_drop: ALL</code>.</li>
+        </ul>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

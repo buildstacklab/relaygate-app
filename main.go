@@ -2,9 +2,10 @@ package main
 
 import (
 	"bytes"
-	_ "embed"
+	"embed"
 	"encoding/json"
 	"io"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -26,6 +27,9 @@ var stylesCSS string
 
 //go:embed ui/app.js
 var appJS string
+
+//go:embed ui/img
+var imgFS embed.FS
 
 type Server struct {
 	store    *Store
@@ -123,10 +127,7 @@ func (s *Server) handleProxyMCP(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = json.Unmarshal(rpc.Params, &p)
 		toolName = p.Name
-		allowed, reason := checkToolPolicy(*upObj, toolName)
-		if allowed {
-			allowed, reason = checkArgumentsPolicy(p.Arguments)
-		}
+		allowed, reason := evaluateToolCall(*upObj, toolName, p.Arguments)
 		if !allowed {
 			s.store.addAudit(AuditEvent{
 				OwnerID:    keyObj.OwnerID,
@@ -424,6 +425,7 @@ func (s *Server) handleCreateUpstream(w http.ResponseWriter, r *http.Request) {
 		Headers    map[string]string `json:"headers"`
 		BlockRules []string          `json:"block_rules"`
 		AllowRules []string          `json:"allow_rules"`
+		ArgRules   []string          `json:"arg_rules"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil || strings.TrimSpace(in.URL) == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "name and url required"})
@@ -443,6 +445,7 @@ func (s *Server) handleCreateUpstream(w http.ResponseWriter, r *http.Request) {
 		Headers:    in.Headers,
 		BlockRules: in.BlockRules,
 		AllowRules: in.AllowRules,
+		ArgRules:   in.ArgRules,
 		CreatedAt:  time.Now().UTC().Format(time.RFC3339),
 	}
 	s.store.mu.Lock()
@@ -548,26 +551,37 @@ Use RelayGate in front of any JSON-RPC or Streamable HTTP (SSE) MCP server to bl
 1. Replace the upstream MCP server URL with your RelayGate proxy URL:
    POST https://relaygate.buildstacklab.space/mcp/<upstream_id>
 2. Send your scoped RelayGate API key in the Authorization header:
-   Authorization: Bearer <rg_live_key>
+   Authorization: Bearer <tg_live_key>
 3. Always include Accept: application/json, text/event-stream for Streamable HTTP servers.
 
-## Unified MCP Hub (All Servers via 1 URL)
-POST https://relaygate.buildstacklab.space/mcp/hub
-Authorization: Bearer <rg_live_key>
-- tools/list fans out across all your upstreams in parallel and prefixes tools (<upstream>__<tool>)
+## Unified & Named MCP Hubs
+- All Upstreams Hub: POST https://relaygate.buildstacklab.space/mcp/hub
+- Named Hub (scoped subset): POST https://relaygate.buildstacklab.space/mcp/hub/<hub_id>
+Authorization: Bearer <tg_live_key>
+- tools/list fans out across included upstreams in parallel and prefixes tools (<upstream>__<tool>)
 - tools/call strips the prefix, enforces all RelayGate guards, and routes to the right upstream
 
-## Creating a Proxy Endpoint Programmatically (AI Agents)
+## Creating Proxies & Hubs Programmatically (AI Agents)
+Single upstream:
 POST https://relaygate.buildstacklab.space/api/upstreams
-Authorization: Bearer <rg_live_key>
+Authorization: Bearer <tg_live_key>
 Content-Type: application/json
-{"name":"my-mcp","url":"https://example.com/mcp","block_rules":["delete_*","drop_*","exec_*"]}
+{"name":"my-mcp","url":"https://example.com/mcp","block_rules":["delete_*","drop_*","exec_*"],"arg_rules":["allow delete_file path=/tmp/*","deny delete_* table=prod_*"]}
+
+Bulk URL import (+ optional Named Hub):
+POST https://relaygate.buildstacklab.space/api/upstreams/bulk
+{"urls":["https://mcp.context7.com/mcp","https://mcp.deepwiki.com/mcp"],"hub_name":"docs-hub","block_rules":["delete_*","drop_*","exec_*"],"arg_rules":[]}
+
+Manage Hubs & Upstreams:
+- GET/POST /api/hubs | DELETE /api/hubs/{id} | POST /api/hubs/bulk-delete
+- DELETE /api/upstreams/{id} | POST /api/upstreams/bulk-delete
 
 ## Always-On Protection
+- Scoped argument rules (arg_rules): allow/deny <tool_glob> <arg_key>=<value_glob> (supports nested dot paths like filter.env=production)
 - Tool-name glob block/allow rules (default blocks: delete_*, drop_*, exec_*)
 - Deep argument scanning (blocks DROP TABLE/DATABASE, TRUNCATE, DELETE FROM, ALTER, GRANT/REVOKE, rm -rf, sudo, mkfs., dd if=)
 - Automatic secret redaction on upstream responses
-- Per-key rate limiting & instant revoke (HTTP 401/403)
+- Per-key rate limiting (HTTP 429) & instant revoke (HTTP 401/403)
 - Live Audit Log of every proxied call
 
 ## Links
@@ -586,8 +600,13 @@ Content-Type: application/json
 	mux.HandleFunc("POST /mcp/hub/{id}", srv.handleHubMCP)
 	mux.HandleFunc("GET /api/hubs", srv.handleListHubs)
 	mux.HandleFunc("POST /api/hubs", srv.handleCreateHub)
+	mux.HandleFunc("POST /api/hubs/bulk-delete", srv.handleBulkDeleteHubs)
+	mux.HandleFunc("DELETE /api/hubs/{id}", srv.handleDeleteHub)
 	mux.HandleFunc("POST /mcp/{id}", srv.handleProxyMCP)
 	mux.HandleFunc("GET /api/state", srv.handleListState)
+	mux.HandleFunc("POST /api/upstreams/bulk", srv.handleBulkCreateUpstreams)
+	mux.HandleFunc("POST /api/upstreams/bulk-delete", srv.handleBulkDeleteUpstreams)
+	mux.HandleFunc("DELETE /api/upstreams/{id}", srv.handleDeleteUpstream)
 	mux.HandleFunc("POST /api/upstreams", srv.handleCreateUpstream)
 	mux.HandleFunc("POST /api/keys", srv.handleCreateKey)
 	mux.HandleFunc("POST /api/keys/{id}/revoke", srv.handleRevokeKey)
@@ -615,6 +634,13 @@ Content-Type: application/json
 		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
 		_, _ = w.Write([]byte(appJS))
 	})
+	if sub, err := fs.Sub(imgFS, "ui/img"); err == nil {
+		imgHandler := http.StripPrefix("/img/", http.FileServer(http.FS(sub)))
+		mux.HandleFunc("GET /img/", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "public, max-age=14400")
+			imgHandler.ServeHTTP(w, r)
+		})
+	}
 
 	hs := &http.Server{
 		Addr:              ":" + port,
