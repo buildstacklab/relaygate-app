@@ -697,6 +697,39 @@ tbody td code {
   gap: 8px;
 }
 .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.hub-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid #27272f;
+  border-radius: 6px;
+  background: #111116;
+}
+.hub-check-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #e4e4e7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hub-list { display: flex; flex-direction: column; gap: 6px; }
+.hub-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #111116;
+  border: 1px solid #27272f;
+  font-size: 12px;
+}
 @keyframes tgScroll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }

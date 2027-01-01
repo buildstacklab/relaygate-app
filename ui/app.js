@@ -242,13 +242,57 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  async function loadHubModal() {
+    const checksEl = document.getElementById("hubUpChecks");
+    const listEl = document.getElementById("hubList");
+    if (!checksEl || !listEl) return;
+    const ups = (stateCache && stateCache.upstreams) || [];
+    checksEl.innerHTML = ups.map(u => `<label class="hub-check-item"><input type="checkbox" value="${esc(u.id)}" /><span>${esc(u.name)}</span></label>`).join("") || `<span class="muted">No upstreams yet</span>`;
+    try {
+      const r = await api("/api/hubs");
+      const hubs = r.hubs || [];
+      listEl.innerHTML = hubs.map(h => {
+        const u = `${location.origin}/mcp/hub/${h.id}`;
+        return `<div class="hub-item"><span><b>${esc(h.name)}</b> <span class="muted">(${(h.upstream_ids || []).length})</span></span><button type="button" class="copy-mini" data-copy-hub="${esc(u)}">Copy URL</button></div>`;
+      }).join("");
+    } catch (_) {
+      listEl.innerHTML = "";
+    }
+  }
+
   const hubModal = document.getElementById("hubModal");
   const openHubModalBtn = document.getElementById("openHubModalBtn");
   const closeHubModalBtn = document.getElementById("closeHubModalBtn");
   const hubUrlCode = document.getElementById("hubUrlCode");
   if (hubUrlCode) hubUrlCode.textContent = `${location.origin}/mcp/hub`;
   if (openHubModalBtn && hubModal) {
-    openHubModalBtn.addEventListener("click", () => hubModal.classList.remove("hidden"));
+    openHubModalBtn.addEventListener("click", () => {
+      hubModal.classList.remove("hidden");
+      loadHubModal();
+    });
+  }
+  const hubCreateForm = document.getElementById("hubCreateForm");
+  if (hubCreateForm) {
+    hubCreateForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("hubNameInp").value.trim();
+      const ids = Array.from(document.querySelectorAll("#hubUpChecks input:checked")).map(i => i.value);
+      if (!name || !ids.length) return;
+      await api("/api/hubs", { method: "POST", body: JSON.stringify({ name, upstream_ids: ids }) });
+      document.getElementById("hubNameInp").value = "";
+      await loadHubModal();
+    });
+  }
+  const hubListEl = document.getElementById("hubList");
+  if (hubListEl) {
+    hubListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-copy-hub]");
+      if (!btn) return;
+      navigator.clipboard.writeText(btn.dataset.copyHub);
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    });
   }
   if (closeHubModalBtn && hubModal) {
     closeHubModalBtn.addEventListener("click", () => hubModal.classList.add("hidden"));

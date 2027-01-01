@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>RelayGate — MCP Firewall &amp; Audit Proxy</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ffffff' stroke-opacity='0.18' stroke-width='2'/%3E%3Ctext x='28' y='43' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ERG%3C/text%3E%3Ccircle cx='50' cy='15' r='6' fill='%2334d399'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/styles.css?v=18" />
-  <script src="/app.js?v=23" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=19" />
+  <script src="/app.js?v=24" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -206,6 +206,16 @@
           <button id="copyHubUrlBtn" class="btn btn-sm" type="button">Copy Hub URL</button>
           <button id="copyHubPromptBtn" class="btn btn-outline btn-sm" type="button">Copy Hub Prompt</button>
         </div>
+      </div>
+      <div class="modal-block">
+        <strong>Create Named Hub (Pick Specific Servers)</strong>
+        <p class="muted">Select exactly which upstreams to bundle into one custom Hub URL.</p>
+        <form id="hubCreateForm" class="form">
+          <input id="hubNameInp" placeholder="e.g. backend-hub" required />
+          <div id="hubUpChecks" class="hub-checks"></div>
+          <button type="submit" class="btn btn-sm btn-full">Create Named Hub</button>
+        </form>
+        <div id="hubList" class="hub-list"></div>
       </div>
       <div class="modal-block">
         <strong>Create Proxy via AI Agent</strong>

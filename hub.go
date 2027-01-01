@@ -43,6 +43,56 @@ func (s *Server) hubAuthKey(r *http.Request) (*APIKey, bool) {
 	return nil, false
 }
 
+func (s *Server) handleListHubs(w http.ResponseWriter, r *http.Request) {
+	uid, ok := s.currentUserOrAPIKey(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "sign in or valid API key required"})
+		return
+	}
+	s.store.mu.RLock()
+	out := make([]Hub, 0)
+	for i := range s.store.state.Hubs {
+		if s.store.state.Hubs[i].OwnerID == uid {
+			out = append(out, s.store.state.Hubs[i])
+		}
+	}
+	s.store.mu.RUnlock()
+	writeJSON(w, http.StatusOK, map[string]any{"hubs": out})
+}
+
+func (s *Server) handleCreateHub(w http.ResponseWriter, r *http.Request) {
+	uid, ok := s.currentUserOrAPIKey(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "sign in or valid API key required"})
+		return
+	}
+	var in struct {
+		Name        string   `json:"name"`
+		UpstreamIDs []string `json:"upstream_ids"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&in); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+		return
+	}
+	name := strings.TrimSpace(in.Name)
+	if name == "" || len(in.UpstreamIDs) == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "name and at least 1 upstream_id are required"})
+		return
+	}
+	h := Hub{
+		ID:          "hub_" + randHex(5),
+		OwnerID:     uid,
+		Name:        name,
+		UpstreamIDs: in.UpstreamIDs,
+		CreatedAt:   time.Now().UTC().Format(time.RFC3339),
+	}
+	s.store.mu.Lock()
+	s.store.state.Hubs = append(s.store.state.Hubs, h)
+	_ = s.store.saveLocked()
+	s.store.mu.Unlock()
+	writeJSON(w, http.StatusCreated, h)
+}
+
 func parseMCPTools(raw []byte) []map[string]any {
 	// Handle both plain JSON and SSE "data: {...}" lines
 	if idx := bytes.Index(raw, []byte("data:")); idx >= 0 {
@@ -107,11 +157,32 @@ func (s *Server) handleHubMCP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	hubID := r.PathValue("id")
+	var allowedIDs map[string]bool
 	s.store.mu.RLock()
+	if hubID != "" {
+		allowedIDs = make(map[string]bool)
+		found := false
+		for i := range s.store.state.Hubs {
+			h := s.store.state.Hubs[i]
+			if h.ID == hubID && h.OwnerID == keyObj.OwnerID {
+				found = true
+				for _, uid := range h.UpstreamIDs {
+					allowedIDs[uid] = true
+				}
+				break
+			}
+		}
+		if !found {
+			s.store.mu.RUnlock()
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "hub not found"})
+			return
+		}
+	}
 	var ups []Upstream
 	for i := range s.store.state.Upstreams {
 		u := s.store.state.Upstreams[i]
-		if u.OwnerID == keyObj.OwnerID {
+		if u.OwnerID == keyObj.OwnerID && (allowedIDs == nil || allowedIDs[u.ID]) {
 			ups = append(ups, u)
 		}
 	}

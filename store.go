@@ -47,8 +47,17 @@ type AuditEvent struct {
 	LatencyMs  int64  `json:"latency_ms"`
 }
 
+type Hub struct {
+	ID          string   `json:"id"`
+	OwnerID     string   `json:"owner_id,omitempty"`
+	Name        string   `json:"name"`
+	UpstreamIDs []string `json:"upstream_ids"`
+	CreatedAt   string   `json:"created_at"`
+}
+
 type State struct {
 	Upstreams []Upstream   `json:"upstreams"`
+	Hubs      []Hub        `json:"hubs,omitempty"`
 	Keys      []APIKey     `json:"keys"`
 	Logs      []AuditEvent `json:"logs"`
 }
